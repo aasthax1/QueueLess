@@ -1,137 +1,489 @@
-QueueLess — Smart Virtual Queue Management Platform
-QueueLess is a full-stack virtual queue management platform that lets customers join physical service lines digitally from their smartphones, track their live queue position and estimated waiting time in real time, and receive timely alerts when their turn approaches.
-Built for clinics, hospitals, banks, universities, government offices, and multi-counter service centres, QueueLess eliminates crowded waiting rooms, missed customer calls, and blind wait-time guesses while giving staff and administrators live operational control.
-Problems Solved
-Long physical lines & crowded waiting rooms: Customers claim a digital daily token (e.g., A-001) remotely and arrive just in time.
-Wait-time uncertainty: Real-time queue position, people-ahead count, and rolling-average ETA calculations keep visitors informed.
-Manual calling & missed turns: One-click staff calling, automatic grace-period countdowns, skip/recall workflows, and live TV display boards prevent bottlenecks.
-Fragmented communication: Turn-approaching (≤ 3 ahead) and called notifications via in-app alerts, browser notifications, and configurable SMS/WhatsApp channels.
-Zero performance visibility: Built-in analytics track hourly throughput, no-show rates, ETA prediction accuracy (MAE), and Gemini-powered operational summaries.
-Screenshots
-Add your screenshots inside a docs/screenshots/ folder (or replace the image paths below with your uploaded GitHub image URLs).
-1. Customer Service Directory & Live Queue Status
-![Image](docs/screenshots/home-services.png)
-2. Customer Live Queue Pass & Notifications
-![Image](docs/screenshots/my-tickets.png)
-3. Staff Counter Desk
-![Image](docs/screenshots/staff-desk.png)
-4. Admin Analytics, AI Summary & Service Management
-![Image](docs/screenshots/admin-console.png)
-5. Public TV Display Board
-![Image](docs/screenshots/display-board.png)
-Core Features
-Customer Experience
-Secure registration, sign-in, and sign-out (JWT in HTTP-only cookies).
-Browse active services with descriptions, counter availability, waiting counts, and live estimated wait times.
-Join an open queue digitally (Standard or Priority tier) or schedule a future visit slot.
-Receive an atomic daily token (e.g., A-001, reset daily in Asia/Kolkata timezone).
-Track live position, number of people ahead, and dynamic ETA over Socket.IO.
-Receive turn-approaching (≤ 3 ahead) and called notifications (in-app toasts, browser notifications, plus saved SMS/WhatsApp delivery preferences).
-Cancel active passes and view complete visit history.
-Staff Counter Desk
-Role-protected login with assigned service selection.
-Open or pause individual service counters.
-View waiting queue, called tokens awaiting arrival (with live grace-period countdown), currently serving tokens (with live elapsed timer), and recently skipped tokens.
-Atomic Call Next Customer (SELECT ... FOR UPDATE SKIP LOCKED in PostgreSQL), Start Service, Complete Service, Skip, and Recall.
-Admin Console & Analytics
-Full-service CRUD: create services, edit configuration (name, category, description, average duration, active counters, max capacity, grace period, priority/appointment toggles), and open/close or activate/deactivate queues.
-Manage staff accounts, service assignments, and active status.
-Live Recharts visualizations for hourly throughput (Joined, Completed, Skipped) and ETA Prediction vs. Actual Wait comparison.
-KPI telemetry: Served Today, Total Served, Average Wait, Average Service Duration, No-Show %, and ETA Mean Absolute Error (MAE).
-AI Operational Summary powered by the @google/genai SDK to surface bottlenecks, staffing balance, and actionable recommendations.
-Public Display Board
-Dedicated full-screen TV/kiosk board (/board/:serviceId) displaying Now Calling tokens, assigned counter labels, and Next Up waiting tokens in real time.
-Tech Stack
-Layer	Technologies
-Frontend	React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Axios, Socket.IO Client, Recharts, Lucide Icons, Motion
-Backend	Node.js, Express.js, TypeScript, Socket.IO, Zod, JWT (jsonwebtoken), bcryptjs, Helmet, express-rate-limit, Pino, node-cron, @google/genai
-Database	PostgreSQL 16 (pg with transactions & row-level locking), Prisma schema & SQL migrations, JSONB metadata, automatic transactional local store fallback when DATABASE_URL is unset
-Testing & Load	Vitest, Supertest, socket.io-client, Artillery (WebSockets), k6 (HTTP load)
-DevOps & CI	Docker, Docker Compose (PostgreSQL 16 + Redis 7 + App), GitHub Actions CI
-Project Structure
-Text
-├── server.ts                        # Express + Socket.IO + Vite/dist entrypoint
+# QueueLess 🚀
+### Smart Real-Time Virtual Queue Management Platform
+
+<p align="center">
+  <strong>Skip the line. Track your turn. Save your time.</strong>
+</p>
+
+<p align="center">
+  A full-stack virtual queue management system that enables customers to join queues digitally, track live positions and estimated waiting times, and receive real-time notifications while staff manage operations through dedicated dashboards.
+</p>
+
+---
+
+## 📌 Overview
+
+Waiting in long physical queues without knowing when your turn will arrive is frustrating for customers and difficult for service providers to manage.
+
+**QueueLess** solves this problem by transforming traditional physical queues into intelligent digital queues.
+
+Customers can join a service queue remotely, receive a unique daily token, monitor their live position, and get notified when their turn approaches. Staff can manage customer flow through a real-time dashboard, while administrators gain operational insights through analytics and performance metrics.
+
+Designed for clinics, hospitals, banks, universities, government offices, and other service centres, QueueLess aims to make queue management faster, smarter, and more transparent.
+
+## ✨ Key Features
+
+### 👤 Customer Experience
+- Secure registration, login, and logout.
+- Browse available services and their current queue status.
+- Join queues digitally and receive unique daily tokens.
+- Track live queue position and people ahead.
+- View dynamically calculated estimated waiting times.
+- Receive real-time turn-approaching and called notifications.
+- Cancel active tickets.
+- Access previous tickets and visit history.
+- Support for priority queues and appointment scheduling.
+
+### 🧑‍💼 Staff Dashboard
+- Role-protected staff access.
+- View waiting, called, serving, and skipped tickets.
+- Call the next customer.
+- Start and complete service operations.
+- Skip customers who do not arrive.
+- Recall previously skipped tickets.
+- Monitor active service counters.
+- View live queue updates and grace-period countdowns.
+
+### 📊 Admin Dashboard
+- Create, update, and manage services.
+- Open, close, activate, or deactivate queues.
+- Configure service duration, queue capacity, and active counters.
+- Create and manage staff accounts.
+- Monitor queue performance and service activity.
+- View tickets served, average waiting time, and no-show rates.
+- Analyze hourly service throughput.
+- Compare predicted and actual waiting times.
+- Access AI-powered operational summaries.
+
+### 📺 Public Display Board
+- Dedicated display route for each service.
+- Live currently-serving token information.
+- Next-up customer tokens.
+- Counter information.
+- Real-time updates through Socket.IO.
+- Full-screen layout suitable for TV displays and kiosks.
+
+### ⚡ Real-Time Queue Management
+- Live queue position and status updates.
+- Automatic daily token generation.
+- Dynamic ETA calculations using historical service durations.
+- Automatic handling of customers who miss their turn.
+- In-app and browser notifications.
+- Notification deduplication.
+- Real-time synchronization across customer and staff dashboards.
+
+---
+
+## 🏗️ System Architecture
+
+QueueLess follows a modular full-stack architecture with React on the frontend, Node.js and Express on the backend, and PostgreSQL as the primary database.
+
+```text
+              CUSTOMER / STAFF / ADMIN
+                         |
+                         v
+                React + TypeScript
+                         |
+              REST API + Socket.IO
+                         |
+                         v
+              Node.js + Express API
+                         |
+             +-----------+-----------+
+             |           |           |
+             v           v           v
+          Auth       Queue Logic   Analytics
+             |           |           |
+             +-----------+-----------+
+                         |
+                         v
+                    PostgreSQL
+                         |
+             +-----------+-----------+
+             |           |           |
+             v           v           v
+          Tickets    Audit Logs   Notifications
+
+              Background Jobs
+              ETA Calculations
+              No-show Handling
+```
+
+### Architecture Principles
+
+- REST APIs handle all data-changing operations.
+- Socket.IO delivers real-time updates and notifications.
+- PostgreSQL acts as the single source of truth.
+- Database transactions protect critical queue operations.
+- Role-based authorization protects restricted functionality.
+- Shared TypeScript types and validation improve consistency across the application.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS, Motion, Lucide Icons |
+| Routing | React Router |
+| Data Management | TanStack Query, Axios |
+| Real-Time | Socket.IO Client, Socket.IO |
+| Backend | Node.js, Express.js, TypeScript |
+| Validation | Zod |
+| Authentication | JWT, bcryptjs, HTTP-only cookies |
+| Database | PostgreSQL 16 |
+| Database Layer | Prisma schema, SQL migrations, PostgreSQL transactions |
+| Charts | Recharts |
+| AI Integration | Google Gemini via `@google/genai` |
+| Background Jobs | node-cron |
+| Security | Helmet, express-rate-limit |
+| Logging | Pino |
+| Testing | Vitest, Supertest, socket.io-client |
+| Load Testing | Artillery, k6 |
+| DevOps | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
+
+---
+
+## 🧠 Backend Engineering Highlights
+
+QueueLess focuses on solving practical backend engineering challenges rather than simply implementing CRUD operations.
+
+### 1. Atomic Daily Token Generation
+
+Every customer receives a unique token for their selected service and queue date.
+
+PostgreSQL atomic upserts ensure that simultaneous join requests cannot generate duplicate ticket numbers.
+
+```sql
+INSERT INTO daily_counters (service_id, queue_date, last_number)
+VALUES ($1, $2, 1)
+ON CONFLICT (service_id, queue_date)
+DO UPDATE
+SET last_number = daily_counters.last_number + 1
+RETURNING last_number;
+```
+
+### 2. Concurrent Queue Processing
+
+Multiple staff members may attempt to call the next customer simultaneously.
+
+PostgreSQL row-level locking with `FOR UPDATE SKIP LOCKED` prevents two staff members from claiming the same waiting ticket.
+
+### 3. Idempotent Queue Joining
+
+Repeated join requests from the same customer do not create multiple active tickets for the same service.
+
+Database constraints enforce this rule.
+
+### 4. Dynamic ETA Calculation
+
+Estimated waiting times are calculated using historical service durations.
+
+The system uses a rolling average of recently completed tickets, with a configured default duration as a fallback.
+
+ETA accuracy can be evaluated using Mean Absolute Error (MAE), comparing predicted and actual waiting times.
+
+### 5. Automatic No-Show Handling
+
+Background jobs periodically check called tickets.
+
+Customers who do not arrive within the configured grace period can automatically be marked as skipped, allowing the queue to progress.
+
+### 6. Real-Time Event Management
+
+Socket.IO broadcasts queue and ticket updates after successful database transactions.
+
+REST APIs remain responsible for mutations, while Socket.IO provides real-time synchronization.
+
+---
+
+## 🗄️ Database Design
+
+The application uses PostgreSQL with relational constraints, indexes, transactions, and JSONB metadata.
+
+| Table | Purpose |
+|---|---|
+| `businesses` | Business and timezone information |
+| `users` | Customer, staff, and admin accounts |
+| `services` | Service configuration and queue settings |
+| `daily_counters` | Daily token-number generation |
+| `tickets` | Queue tickets and their lifecycle |
+| `ticket_events` | Ticket activity and audit history |
+| `notifications_sent` | Notification deduplication |
+
+The database uses appropriate foreign keys, unique constraints, and indexes to maintain data integrity.
+
+Queue dates are calculated using the business timezone, initially configured for `Asia/Kolkata`.
+
+---
+
+## 📂 Project Structure
+
+```text
+QueueLess/
+│
 ├── prisma/
-│   ├── schema.prisma                # PostgreSQL data model
-│   └── migrations/                  # Initial SQL migration (20261203000000_init)
+│   ├── schema.prisma
+│   └── migrations/
+│
 ├── src/
-│   ├── shared/                      # Shared TypeScript types & domain enums
+│   ├── shared/
+│   │
 │   ├── server/
-│   │   ├── app.ts                   # Express middleware, Helmet, rate limiting, routes
-│   │   ├── routes/                  # auth, queue, staff, admin REST endpoints
-│   │   ├── db/                      # PostgresRepository & LocalRepository
-│   │   ├── realtime/                # Socket.IO rooms & event emitters
-│   │   ├── jobs/                    # Cron jobs (grace expiry, appointment promotion)
-│   │   ├── services/                # Notification & reminder services
-│   │   └── utils/                   # ETA engine & timezone helpers
+│   │   ├── app.ts
+│   │   ├── routes/
+│   │   ├── db/
+│   │   ├── realtime/
+│   │   ├── jobs/
+│   │   ├── services/
+│   │   └── utils/
+│   │
 │   └── client/
-│       ├── pages/                   # Services, MyTickets, StaffDashboard, AdminDashboard, Board, Auth
-│       ├── components/              # TopNav, ToastShelf
-│       ├── context/                 # AuthContext, SocketContext
-│       └── lib/                     # Axios client & category color palettes
+│       ├── pages/
+│       ├── components/
+│       ├── context/
+│       └── lib/
+│
 ├── tests/
-│   ├── unit/                        # ETA & timezone unit tests
-│   └── integration/                 # API, RBAC, concurrency & Socket.IO tests
-├── load-tests/                      # Artillery & k6 load test scripts
+│   ├── unit/
+│   └── integration/
+│
+├── load-tests/
+│
 ├── Dockerfile
 ├── docker-compose.yml
-└── .github/workflows/ci.yml         # Automated typecheck, Postgres migration, test & build
-Getting Started (Local Development)
-Prerequisites
-Node.js 22+
-PostgreSQL 16 (optional for quick local preview — if DATABASE_URL is omitted, QueueLess automatically uses a transactional local store)
-1. Clone & Install
-Bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+├── server.ts
+├── README.md
+└── .github/
+    └── workflows/
+        └── ci.yml
+```
+
+---
+
+## 🖥️ Application Screenshots
+
+Add actual application screenshots to `docs/screenshots/` and update the image paths below.
+
+| Customer Dashboard | Live Queue Tracking |
+|---|---|
+| ![Customer Dashboard](docs/screenshots/customer-dashboard.png) | ![Live Queue](docs/screenshots/live-queue.png) |
+
+| Staff Dashboard | Admin Analytics |
+|---|---|
+| ![Staff Dashboard](docs/screenshots/staff-dashboard.png) | ![Admin Dashboard](docs/screenshots/admin-dashboard.png) |
+
+| Public Display Board |
+|---|
+| ![Display Board](docs/screenshots/display-board.png) |
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Node.js 22 or later
+- npm
+- PostgreSQL 16 (or Docker)
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/aasthax1/QueueLess.git
+cd QueueLess
+```
+
+### 2. Install dependencies
+
+```bash
 npm install
-2. Configure Environment
-Copy .env.example to .env and fill in your values:
-Bash
-cp .env.example .env
-Variable	Required	Description
-PORT	No	Server port (defaults to 3000)
-DATABASE_URL	Prod	PostgreSQL 16 connection string
-JWT_SECRET	Prod	Strong secret (32+ chars) for signing auth cookies
-GEMINI_API_KEY	Optional	Enables Admin AI Operational Summaries
-APP_URL	Optional	Public origin URL for production deployment
-ADMIN_BOOTSTRAP_PASSCODE	Optional	Protects initial administrator registration
-REDIS_URL	Optional	Redis connection for Socket.IO horizontal scaling
-TWILIO_* / VAPID_*	Optional	External SMS, WhatsApp, and Web Push credentials
-3. Apply Database Schema (if using PostgreSQL)
-Bash
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file using `.env.example` as a reference.
+
+```env
+PORT=3000
+NODE_ENV=development
+
+DATABASE_URL=your_postgresql_connection_string
+
+JWT_SECRET=your_secure_jwt_secret
+
+APP_URL=http://localhost:3000
+
+GEMINI_API_KEY=your_gemini_api_key
+
+ADMIN_BOOTSTRAP_PASSCODE=your_admin_passcode
+
+REDIS_URL=your_redis_connection_string
+```
+
+Optional integrations should only be configured when their corresponding features are enabled.
+
+### 4. Apply database migrations
+
+For PostgreSQL:
+
+```bash
 psql "$DATABASE_URL" -f prisma/migrations/20261203000000_init/migration.sql
-4. Run the Development Server
-Bash
+```
+
+### 5. Start the development server
+
+```bash
 npm run dev
-Open http://localhost:3000. Visit /auth on first launch to register the initial Admin account.
-Docker & Self-Hosting
-Run PostgreSQL 16, Redis 7, and the production QueueLess server together:
-Bash
-export JWT_SECRET="replace-with-a-strong-32-character-secret"
-export GEMINI_API_KEY="your-gemini-api-key"
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+Visit `/auth` to access the authentication flow and initial administrator registration.
+
+---
+
+## 🐳 Docker Deployment
+
+QueueLess includes Docker configuration for containerized deployment.
+
+Start the application and its configured services:
+
+```bash
 docker compose up -d --build
-The PostgreSQL container automatically runs prisma/migrations/20261203000000_init/migration.sql on first initialization, and the app serves the built SPA and API on port 3000.
-Testing & Verification
-Bash
-# Type check
+```
+
+The application is served on port `3000`.
+
+Configure required secrets and environment variables before starting the production deployment.
+
+---
+
+## 🧪 Testing
+
+Automated testing is used to verify application functionality, database behavior, and real-time communication.
+
+Run the available checks:
+
+```bash
+# Type checking / linting
 npm run lint
 
-# Run unit & API/Socket.IO integration tests
+# Unit and integration tests
 npm test
 
 # Production build
 npm run build
-Load tests are available in load-tests/:
-k6 HTTP load test: k6 run load-tests/k6-api.js
-Artillery WebSocket test: npx artillery run load-tests/artillery-sockets.yml
-Production Deployment (Render / Railway / Fly.io + Neon / Supabase)
-Provision a PostgreSQL 16 database (e.g., Neon or Supabase) and execute prisma/migrations/20261203000000_init/migration.sql.
-Deploy the repository to Render, Railway, or Fly.io using either:
-Build: npm install && npm run build and Start: npm start
-Or the included Dockerfile.
-Set NODE_ENV=production, DATABASE_URL, JWT_SECRET, APP_URL, and GEMINI_API_KEY.
-Point the platform health check to /api/health.
-Open /auth after deployment to claim the initial Admin account.
-License
-Specify your preferred open-source license (such as MIT) in a LICENSE file before publishing.
+```
+
+### Load Testing
+
+**k6 – HTTP performance testing**
+
+```bash
+k6 run load-tests/k6-api.js
+```
+
+**Artillery – Socket.IO load testing**
+
+```bash
+npx artillery run load-tests/artillery-sockets.yml
+```
+
+Important scenarios include:
+
+- Simultaneous queue joins.
+- Duplicate ticket prevention.
+- Concurrent staff call-next operations.
+- Role-based access control.
+- Ticket lifecycle validation.
+- Real-time event delivery.
+- API latency and error rates.
+
+Performance results should be recorded from actual test executions.
+
+---
+
+## ☁️ Deployment
+
+QueueLess can be deployed using:
+
+**Application hosting**
+- Render
+- Railway
+- Fly.io
+
+**Managed PostgreSQL**
+- Neon
+- Supabase
+- Railway PostgreSQL
+
+The production deployment uses environment-based configuration, database migrations, and a production build.
+
+Configure the health-check endpoint as:
+
+```text
+/api/health
+```
+
+GitHub Actions provides automated checks for code quality, database migrations, tests, and builds.
+
+---
+
+## 🔮 Future Enhancements
+
+Potential improvements include:
+
+- Redis-based Socket.IO scaling.
+- Advanced multi-counter management.
+- Appointment scheduling and slot management.
+- Priority queue configuration.
+- Web Push notifications.
+- SMS and WhatsApp integrations.
+- Advanced operational analytics.
+- AI-powered service optimization.
+- Multi-business onboarding and management.
+
+---
+
+## 🎯 Project Goals
+
+QueueLess demonstrates practical experience in:
+
+- Full-stack application development.
+- REST API design and implementation.
+- Authentication and role-based authorization.
+- Relational database design.
+- PostgreSQL transactions and concurrency control.
+- Real-time communication using Socket.IO.
+- Background job processing.
+- Data-driven ETA calculations.
+- Automated testing and load testing.
+- Docker-based deployment and CI/CD.
+
+---
+
+## 👩‍💻 Author
+
+**Aastha Das**
+
+GitHub: [@aasthax1](https://github.com/aasthax1)
+
+---
+
+## 📄 License
+
+Add an open-source license such as MIT by including a `LICENSE` file in the repository.
+
+---
+
+<p align="center">
+  <strong>QueueLess — Making every wait smarter. 🚀</strong>
+</p>
