@@ -265,19 +265,7 @@ QueueLess/
 
 ## 🖥️ Application Screenshots
 
-Add actual application screenshots to `docs/screenshots/` and update the image paths below.
 
-| Customer Dashboard | Live Queue Tracking |
-|---|---|
-| ![Customer Dashboard](docs/screenshots/customer-dashboard.png) | ![Live Queue](docs/screenshots/live-queue.png) |
-
-| Staff Dashboard | Admin Analytics |
-|---|---|
-| ![Staff Dashboard](docs/screenshots/staff-dashboard.png) | ![Admin Dashboard](docs/screenshots/admin-dashboard.png) |
-
-| Public Display Board |
-|---|
-| ![Display Board](docs/screenshots/display-board.png) |
 
 ---
 
@@ -408,32 +396,6 @@ Important scenarios include:
 - API latency and error rates.
 
 Performance results should be recorded from actual test executions.
-
----
-
-## ☁️ Deployment
-
-QueueLess can be deployed using:
-
-**Application hosting**
-- Render
-- Railway
-- Fly.io
-
-**Managed PostgreSQL**
-- Neon
-- Supabase
-- Railway PostgreSQL
-
-The production deployment uses environment-based configuration, database migrations, and a production build.
-
-Configure the health-check endpoint as:
-
-```text
-/api/health
-```
-
-GitHub Actions provides automated checks for code quality, database migrations, tests, and builds.
 
 ---
 
